@@ -1,0 +1,44 @@
+rules_version = '2';
+
+// Firestore: only signed-in users may touch data.
+//  - reads: any signed-in user (a campus portal is shared by everyone)
+//  - create: you must stamp yourself as owner (client sets owner_uid)
+//  - update/delete: the owner, or an admin listed in `admins/{uid}`
+//  - admins/* and meta/* (ID counters) follow their own rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(resource) {
+      return signedIn() && resource.data.owner_uid == request.auth.uid;
+    }
+
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Admin list: readable by members, writable only from the Firebase console
+    // (or emulator UI) so nobody can promote themselves from the app.
+    match /admins/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ID counters + app settings. Signed-in users may increment counters.
+    match /meta/{doc} {
+      allow read: if signedIn();
+      allow write: if signedIn();
+    }
+
+    match /{collection}/{document} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+                    && request.resource.data.owner_uid == request.auth.uid;
+      allow update: if isAdmin() || isOwner(resource);
+      allow delete: if isAdmin() || isOwner(resource);
+    }
+  }
+}

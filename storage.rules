@@ -1,0 +1,20 @@
+rules_version = '2';
+
+// Photos: any signed-in user may upload, objects stay under 2 MB and must be
+// images. Reads are open so the images render in the portal (they are public
+// campus lost-and-found photos); if that changes, tighten to request.auth != null.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /photos/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+                   && request.resource.size < 2 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+      // delete has no request.resource — only the size/type checks above don't apply
+      allow delete: if request.auth != null;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

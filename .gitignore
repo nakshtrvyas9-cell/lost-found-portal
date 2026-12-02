@@ -1,0 +1,21 @@
+# Local databases & emulator state (never ship)
+lost_found.db
+lost_found.db-*
+emulator-data/
+*.log
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+storage-debug.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

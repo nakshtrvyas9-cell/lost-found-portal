@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lost & Found Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- ===== top nav (monochrome chrome) ===== -->
+<header class="topnav">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <strong>Lost & Found</strong>
+  </div>
+
+  <nav class="nav" id="nav">
+    <button class="nav-item active" data-page="dashboard">Dashboard</button>
+    <button class="nav-item" data-page="lost">Lost Items</button>
+    <button class="nav-item" data-page="found">Found Items</button>
+    <button class="nav-item" data-page="matches">Matches</button>
+    <button class="nav-item" data-page="users">Users</button>
+    <button class="nav-item" data-page="categories">Categories</button>
+  </nav>
+
+  <div class="top-actions">
+    <span class="mono clock" id="clock"></span>
+    <span class="mode"><i class="dot" aria-hidden="true"></i><span class="mono" id="mode-label">Local server online</span></span>
+    <button class="btn btn-text" id="logout-btn" data-action="fb-logout" style="display:none">Log out</button>
+    <button class="btn btn-secondary" data-action="report-found">Report Found</button>
+    <button class="btn btn-primary" data-action="report-lost">Report Lost</button>
+  </div>
+</header>
+
+<main id="content">
+  <div class="page-hero">
+    <span class="eyebrow" id="page-eyebrow">Overview</span>
+    <h1 id="page-title">Dashboard</h1>
+    <p id="page-subtitle">Overview of the lost and found portal</p>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section class="page active" id="page-dashboard">
+    <div class="block block-lime">
+      <span class="eyebrow">Live counts</span>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h2>Recently lost</h2><button class="link" data-page="lost">View all →</button></div>
+        <div id="recent-lost" class="mini-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Recently found</h2><button class="link" data-page="found">View all →</button></div>
+        <div id="recent-found" class="mini-list"></div>
+      </div>
+    </div>
+
+    <div class="block block-cream">
+      <span class="eyebrow">By category</span>
+      <div class="card-head"><h2 class="headline">Lost vs found</h2><span class="mono caption">Reports per category</span></div>
+      <div id="chart" class="chart"></div>
+    </div>
+  </section>
+
+  <!-- LOST -->
+  <section class="page" id="page-lost">
+    <div class="toolbar">
+      <input id="lost-search" type="search" placeholder="Search item, description or place...">
+      <select id="lost-category"><option value="">All categories</option></select>
+      <select id="lost-status"><option value="">All statuses</option><option>Lost</option><option>Returned</option></select>
+      <button class="btn btn-primary" data-action="new-lost">+ Report Lost</button>
+    </div>
+    <div id="lost-list" class="items-grid"></div>
+  </section>
+
+  <!-- FOUND -->
+  <section class="page" id="page-found">
+    <div class="toolbar">
+      <input id="found-search" type="search" placeholder="Search item, description or place...">
+      <select id="found-category"><option value="">All categories</option></select>
+      <select id="found-status"><option value="">All statuses</option><option>Found</option><option>Returned</option></select>
+      <button class="btn btn-primary" data-action="new-found">+ Report Found</button>
+    </div>
+    <div id="found-list" class="items-grid"></div>
+  </section>
+
+  <!-- MATCHES -->
+  <section class="page" id="page-matches">
+    <div class="toolbar">
+      <span class="body-copy">Pair a lost item with a found item, then mark it returned.</span>
+      <button class="btn btn-primary" data-action="new-match">+ Create Match</button>
+    </div>
+    <div class="card table-card"><div id="matches-table"></div></div>
+  </section>
+
+  <!-- USERS -->
+  <section class="page" id="page-users">
+    <div class="toolbar">
+      <span class="body-copy">People registered in the portal.</span>
+      <button class="btn btn-primary" data-action="new-user">+ Add User</button>
+    </div>
+    <div class="card table-card"><div id="users-table"></div></div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="page" id="page-categories">
+    <div class="toolbar">
+      <span class="body-copy">Item categories used in reports.</span>
+      <button class="btn btn-primary" data-action="new-category">+ Add Category</button>
+    </div>
+    <div class="card table-card"><div id="categories-table"></div></div>
+  </section>
+</main>
+
+<!-- ===== footer (white canvas) ===== -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><strong>Lost & Found</strong></div>
+      <p>Report, match and return lost belongings on campus. Every report is saved to Firebase the moment you submit it.</p>
+      <button class="btn btn-primary" data-action="report-lost">Report Lost</button>
+    </div>
+    <div class="footer-col">
+      <h4>Portal</h4>
+      <button data-page="dashboard">Dashboard</button>
+      <button data-page="lost">Lost Items</button>
+      <button data-page="found">Found Items</button>
+      <button data-page="matches">Matches</button>
+    </div>
+    <div class="footer-col">
+      <h4>Manage</h4>
+      <button data-page="users">Users</button>
+      <button data-page="categories">Categories</button>
+      <button data-action="new-found">Report Found</button>
+    </div>
+    <div class="footer-col">
+      <h4>Account</h4>
+      <button data-action="fb-google">Continue with Google</button>
+      <button data-action="fb-logout">Log out</button>
+      <button data-page="dashboard">Back to top</button>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="mono caption">© 2026 Lost & Found Portal · Campus Services</span>
+    <span class="mono caption">Firebase Auth + Firestore</span>
+  </div>
+</footer>
+
+<!-- ===== login (white canvas) ===== -->
+<div id="login-page" class="login-screen hidden">
+  <div class="login-card">
+    <span class="eyebrow">Account</span>
+    <h1 class="display-xl">Sign in to the portal</h1>
+    <p id="login-sub">Continue with Google or use your email address.</p>
+
+    <button class="btn btn-secondary wide" data-action="fb-google"><b>G</b> Continue with Google</button>
+    <div class="divider mono">or use email</div>
+
+    <form id="fb-login-form">
+      <div><label>Email</label><input name="email" type="email" required></div>
+      <div><label>Password</label><input name="password" type="password" required minlength="6"></div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" data-action="fb-signup">Create account</button>
+        <button type="submit" class="btn btn-primary">Sign in</button>
+      </div>
+    </form>
+    <p id="fb-login-error" class="err-text"></p>
+  </div>
+</div>
+
+<!-- ===== modal (white canvas) ===== -->
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" data-action="close-modal"></div>
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <span class="eyebrow" id="modal-eyebrow">Form</span>
+        <h2 id="modal-title">Title</h2>
+      </div>
+      <button class="icon-btn" data-action="close-modal">×</button>
+    </div>
+    <form id="modal-form"></form>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="/firebase-config.js"></script>
+<script src="/firebase-backend.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
