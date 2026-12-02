@@ -2,6 +2,8 @@
 
 A complete full-stack web app built from the original SQL project. Zero external packages: Python standard library + SQLite.
 
+**🌐 Live: https://lost-found-portal-v2z2.onrender.com/** (Render — SQLite mode, no login; data resets on redeploy/restart)
+
 ## Run
 
 Double-click `start.ps1` — it starts the **Firebase emulators** (Auth + Firestore + Storage) if they aren't running, then the Python server, then opens the browser. Requirements: Python, Node (`npm i -g firebase-tools`) and Java 21+ (a portable JRE is already referenced in the script).
@@ -66,6 +68,18 @@ The UI follows the **Figma marketing design system**: monochrome chrome on a whi
 ## API
 
 `GET /api/dashboard`, `GET /api/lost`, `GET /api/found`, `GET /api/matches`, `GET /api/users`, `GET /api/categories`, `GET /api/lookup`; `POST`, `PUT /api/<resource>/<id>` and `DELETE /api/<resource>/<id>` for writing.
+
+## Deploy (Render)
+
+The repo ships with `render.yaml` (Web Service, Python, `pip install -r requirements.txt`, start `python app.py`, health check `/health`). To deploy your own copy:
+
+1. Push this repo to GitHub.
+2. Render → **New → Web Service** → connect the repo (Render auto-fills Python build/start commands).
+3. Pick the **Free** plan → **Deploy web service**.
+
+On Render the app detects it is not on `localhost` and runs in **local SQLite mode** (no Firebase, no login) — `app.py` binds `0.0.0.0` and exposes `GET /health`.
+
+> ⚠️ Render's free plan has a **non-persistent disk**: `lost_found.db` is wiped on every redeploy/restart, and the instance spins down after inactivity (first request takes ~50 s). For permanent data + real Google login, paste a real Firebase config into `static/firebase-config.js` (see `FIREBASE_SETUP.md`) — no code change needed.
 
 ## Clear all data
 
