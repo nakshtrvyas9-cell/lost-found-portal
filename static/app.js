@@ -424,6 +424,9 @@ async function startApp() {
         const le = $('#fb-login-error');
         if (le) le.textContent = '';   // clear stale popup/email errors after success
         try {
+          if (window.fbEnsureUser) {
+            try { await window.fbEnsureUser(); } catch (e) { console.warn("Could not sync user profile:", e); }
+          }
           await startApp();          // first sign-in: full boot
           await refreshRole();       // later sign-ins: re-check admin/owner
           if (appStarted && current) go(current);

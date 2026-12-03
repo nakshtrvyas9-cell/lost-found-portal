@@ -243,6 +243,25 @@
   window.fbGoogle = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
   window.fbEmailSignIn = (email, password) => auth.signInWithEmailAndPassword(email, password);
   window.fbEmailSignUp = (email, password) => auth.createUserWithEmailAndPassword(email, password);
+
+  /* Auth accounts live in Firebase Authentication, but the app's Users page
+     reads the `users` Firestore collection. Create a matching profile the
+     first time a user signs in so their login actually shows up in the app. */
+  window.fbEnsureUser = async function () {
+    const u = auth.currentUser;
+    if (!u) return null;
+    const snap = await db.collection("users").where("auth_uid", "==", u.uid).limit(1).get();
+    if (!snap.empty) return snap.docs[0].data();
+    const email = u.email || "";
+    return await window.fbApi("/users", {
+      method: "POST",
+      body: JSON.stringify({
+        name: u.displayName || email.split("@")[0] || "User",
+        email: email,
+        auth_uid: u.uid
+      })
+    });
+  };
   window.fbSignOut = () => auth.signOut();
   /* Admins are listed in the `admins` collection (one doc per UID). Bootstrap
      one from the Firebase/Emulator console — see FIREBASE_SETUP.md. */
