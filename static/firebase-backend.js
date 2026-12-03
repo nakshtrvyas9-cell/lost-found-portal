@@ -77,16 +77,19 @@
      (2 MB limit per object) and persist only the download URL. */
   async function storePhoto(dataUrl) {
     if (!dataUrl || !String(dataUrl).startsWith("data:")) return dataUrl || "";
-    if (typeof firebase.storage !== "function") {
-      if (dataUrl.length < 800 * 1024) return dataUrl; // document-sized fallback
-      throw new Error("Photo too large — Firebase Storage is not enabled (see FIREBASE_SETUP.md)");
-    }
     const blob = dataUrlToBlob(dataUrl);
     if (blob.size > 1.5 * 1024 * 1024) throw new Error("Photo too large — please use an image under 1.5 MB");
-    const path = "photos/" + Date.now() + "_" + Math.random().toString(36).slice(2, 8) + ".jpg";
-    const ref = firebase.storage().ref().child(path);
-    const done = await ref.put(blob, { contentType: blob.type || "image/jpeg" });
-    return await done.ref.getDownloadURL();
+    try {
+      const path = "photos/" + Date.now() + "_" + Math.random().toString(36).slice(2, 8) + ".jpg";
+      const ref = firebase.storage().ref().child(path);
+      const done = await ref.put(blob, { contentType: blob.type || "image/jpeg" });
+      return await done.ref.getDownloadURL();
+    } catch (err) {
+      // Storage not enabled (Spark plan) or blocked by rules: keep small photos
+      // inline in the Firestore document instead (under the 1 MB document limit).
+      if (dataUrl.length < 600 * 1024) return dataUrl;
+      throw new Error("Photo upload unavailable (Firebase Storage not enabled) — please use an image under 500 KB");
+    }
   }
 
   async function all(key) {
