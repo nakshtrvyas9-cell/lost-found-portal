@@ -406,7 +406,9 @@ async function startApp() {
     bindFilters(kind);
   });
   const mode = $('#mode-label');
-  if (mode) mode.textContent = window.fbApi ? 'Firebase mode (emulator)' : 'Local server online';
+  if (mode) mode.textContent = window.fbApi
+    ? (window.FIREBASE_EMULATOR ? 'Firebase mode (emulator)' : 'Firebase mode (live)')
+    : 'Local server online';
   const tick = () => $('#clock').textContent = new Date().toLocaleString();
   tick(); setInterval(tick, 30000);
   await refreshRole();

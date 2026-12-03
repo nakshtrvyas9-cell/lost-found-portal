@@ -2,10 +2,28 @@
 
 Website do mode me chal sakti hai — dono ek hi code se:
 
-- **Local mode**: data `lost_found.db` me SQLite me, koi login nahi. Tab chalta hai jab `static/firebase-config.js` me `FIREBASE_READY` false ho (ya CDN se SDK load na ho).
-- **Firebase mode** (abhi chalu): login page + data **Cloud Firestore** me, photos **Firebase Storage** me. Config me `FIREBASE_READY = true` hone par `fbApi()` automatically use hota hai, UI bilkul same rehta hai.
+- **Local mode**: data `lost_found.db` me SQLite me, koi login nahi. Tab chalta hai jab `static/firebase-config.js` me `FIREBASE_READY` false ho (ya `?local=1` query param ho).
+- **Firebase mode** (abhi **production me chalu**): login page + data **Cloud Firestore** me. Config me real project ka `FIREBASE_CONFIG` hai, `FIREBASE_EMULATOR = null` hai, isliye `fbApi()` cloud Firebase use karta hai. UI bilkul same rehta hai.
 
-## 0. Filhaal kya set hai (Firebase Emulator — bina Google account ke)
+## Live project (production)
+
+- **Live URL**: https://lost-found-portal-v2z2.onrender.com/
+- **Project ID**: `lost-found-portal-b2cec` (Spark/free plan)
+- **Auth providers**: Email/Password + Google — dono enabled
+- **Authorized domain**: `lost-found-portal-v2z2.onrender.com` (Google OAuth ke liye)
+- **Firestore**: `(default)` database, `nam5 (United States)`, **Production mode** — rules `firestore.rules` se deploy ki gayi
+- **Demo login**: `demo@lostfound.test` / `demo1234` (cloud Auth me banaya gaya)
+- **Data**: Firestore me persist hota hai — Render restart/deploy par bhi nahi jata
+
+> **Storage limitation**: Spark plan par Cloud Storage enable nahi hota (Blaze paid plan chahiye). Isliye photo upload ka fallback hai — chhoti images (< ~500 KB) Firestore document ke andar data URL ke taur par save hoti hain. Badi photo ke liye project ko Blaze par upgrade karke Storage enable karna padega (sirf console setting, code change nahi).
+
+> **?local=1**: kisi bhi URL par ye param lagane par app local SQLite mode me chal jati hai (offline testing ke liye).
+
+## Local development (emulator — optional)
+
+Pehle emulator setup tha; ab production config file me hai, isliye locally bhi cloud project use hoga. Emulator wapas test karne ke liye `static/firebase-config.js` me demo config + emulator object restore karo aur neeche wale commands chalao.
+
+## 0. Purana emulator setup (reference ke liye)
 
 Project me pehle se emulator config hai, isliye login + Firestore + Storage **locally** chal rahe hain:
 

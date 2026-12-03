@@ -2,7 +2,7 @@
 
 A complete full-stack web app built from the original SQL project. Zero external packages: Python standard library + SQLite.
 
-**🌐 Live: https://lost-found-portal-v2z2.onrender.com/** (Render — SQLite mode, no login; data resets on redeploy/restart)
+**🌐 Live: https://lost-found-portal-v2z2.onrender.com/** — Firebase Auth (Google + email/password) + Firestore; data is permanent and survives Render redeploys. Demo login: `demo@lostfound.test` / `demo1234`. See `FIREBASE_SETUP.md`.
 
 ## Run
 
@@ -79,7 +79,7 @@ The repo ships with `render.yaml` (Web Service, Python, `pip install -r requirem
 
 On Render the app detects it is not on `localhost` and runs in **local SQLite mode** (no Firebase, no login) — `app.py` binds `0.0.0.0` and exposes `GET /health`.
 
-> ⚠️ Render's free plan has a **non-persistent disk**: `lost_found.db` is wiped on every redeploy/restart, and the instance spins down after inactivity (first request takes ~50 s). For permanent data + real Google login, paste a real Firebase config into `static/firebase-config.js` (see `FIREBASE_SETUP.md`) — no code change needed.
+> ℹ️ App ab **cloud Firebase** use karti hai (Spark plan): Auth + Firestore permanent hain, Render disk par kuch nahi likha jata. Free instance inactivity par sleep hota hai — pehla request ~50 s le sakta hai. Storage (photo upload) Spark plan par unavailable hai; chhoti photos Firestore document me inline save hoti hain.
 
 ## Clear all data
 
