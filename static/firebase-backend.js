@@ -250,17 +250,30 @@
   window.fbEnsureUser = async function () {
     const u = auth.currentUser;
     if (!u) return null;
-    const snap = await db.collection("users").where("auth_uid", "==", u.uid).limit(1).get();
-    if (!snap.empty) return snap.docs[0].data();
+    const ref = db.collection("users");
+    const q = ref.where("auth_uid", "==", u.uid).limit(1);
+    const first = await q.get();                       // fast path
+    if (!first.empty) return first.docs[0].data();
+
     const email = u.email || "";
-    return await window.fbApi("/users", {
-      method: "POST",
-      body: JSON.stringify({
+    const id = await nextId("users", "user_id");
+    let created = null;
+    // Re-check inside a transaction: two tabs signing in at once cannot both
+    // create a profile for the same auth user (the tx re-reads after a commit).
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(q);
+      if (!snap.empty) { created = snap.docs[0].data(); return; }
+      created = {
+        user_id: id,
         name: u.displayName || email.split("@")[0] || "User",
         email: email,
-        auth_uid: u.uid
-      })
+        auth_uid: u.uid,
+        owner_uid: u.uid,
+        created_at: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      tx.set(ref.doc(String(id)), created);
     });
+    return created;
   };
   window.fbSignOut = () => auth.signOut();
   /* Admins are listed in the `admins` collection (one doc per UID). Bootstrap
